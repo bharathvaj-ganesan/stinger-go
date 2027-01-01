@@ -1,0 +1,19 @@
+# For Coolify (README.md, "Deploy with Coolify"). Coolify fills in the
+# SERVICE_* variables: the app's domain and the two secrets, generated once
+# and kept between deploys.
+services:
+  app:
+    build: .
+    environment:
+      # Routes the app's domain to port 3000.
+      - SERVICE_URL_APP_3000
+      - ORIGIN=${SERVICE_URL_APP}
+      - JWT_SECRET_KEY=${SERVICE_PASSWORD_64_JWT}
+      - ADMIN_AUTH_KEY=${SERVICE_PASSWORD_64_ADMIN}
+    volumes:
+      # The SQLite database and uploaded files.
+      - data:/data
+    restart: unless-stopped
+
+volumes:
+  data:

@@ -1,0 +1,7 @@
+# Supply-chain hardening: refuse versions published <24h ago,
+# and packages whose provenance weakens between resolutions.
+minimumReleaseAge: 1440
+trustPolicy: no-downgrade
+
+packages:
+  - "."

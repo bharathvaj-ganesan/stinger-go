@@ -1,0 +1,14 @@
+{
+  "//": "Synced from stinger-go: the vendored stinger UI's import paths. web/tsconfig.json extends it; add the app's own paths there (they replace these, so keep these in the list).",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@stinger/ui": ["./vendor/stinger/ui/src/index.ts"],
+      "@stinger/ui/*": ["./vendor/stinger/ui/src/*"],
+      "@stinger/shell/*": ["./vendor/stinger/shell/src/*"],
+      "@stinger/jobs/client": ["./vendor/stinger/jobs/src/client/index.ts"],
+      "@stinger/jobs/*": ["./vendor/stinger/jobs/src/*"],
+      "@stinger/core/*": ["./vendor/stinger/core/src/*"]
+    }
+  }
+}
