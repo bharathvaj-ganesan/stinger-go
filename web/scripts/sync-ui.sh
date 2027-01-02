@@ -46,6 +46,11 @@ name="$(node -p "require('$src/packages/ui/package.json').name.slice(1).split('/
 NAME="$name" find "$dest" -type f ! -name VERSION -exec perl -pi -e \
   'BEGIN { $n = $ENV{NAME} } s/\b\Q$n\E/stinger/g; s/\Q\u$n\E/Stinger/g; s/\Q\U$n\E/STINGER/g' {} +
 
+# stinger-go's own theme, on top of the source's. If this fails, the source
+# changed the same lines: make the theme edits in web/vendor/stinger by hand, then
+#   git diff <commit of the plain copy> -- web/vendor > web/scripts/theme.patch
+(cd "$here/.." && git apply web/scripts/theme.patch)
+
 rev="$(git -C "$src" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 ver="$(node -p "require('$src/package.json').version" 2>/dev/null || echo unknown)"
 printf '%s\n' "$ver ($rev)" > "$dest/VERSION"

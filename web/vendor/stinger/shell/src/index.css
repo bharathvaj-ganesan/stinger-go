@@ -1,14 +1,16 @@
-/* Scan from the repo root: @tailwindcss/vite otherwise scans only Vite's root
-   (apps/web) and misses classes used in packages/*. */
-@import "tailwindcss" source("../../..");
+/* Scan from web/, so that the app's own pages (web/src) get CSS for their
+   classes as well as the kit (web/vendor). */
+@import "tailwindcss" source("../../../..");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Warm monochrome palette: off-white and near-black surfaces with a faint warm
- * cast, hairline borders drawn from the foreground, and an achromatic primary.
+ * Warm stone palette, from tiny-agents (github.com/AshikNesin/tiny-agents, MIT,
+ * Copyright (c) 2026 Ashik Nesin): warm surfaces, hairline borders, a near-black
+ * or off-white primary, and a sidebar with a soft blue and amber glow. Colour
+ * means state: info is under way, success is done.
  * Raw colour values live only in this file (pnpm check:tokens).
  */
 :root {
@@ -16,54 +18,54 @@
   color-scheme: light;
 
   /* Base colors */
-  --background: oklch(0.98 0.0017 67.8);
-  --foreground: oklch(0.115 0 0);
+  --background: oklch(0.99 0.003 80);
+  --foreground: oklch(0.21 0.008 60);
 
   /* Card */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.115 0 0);
+  --card-foreground: oklch(0.21 0.008 60);
 
   /* Popover */
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.115 0 0);
+  --popover-foreground: oklch(0.21 0.008 60);
 
   /* Primary */
-  --primary: oklch(0.115 0 0);
-  --primary-foreground: oklch(0.991 0 0);
+  --primary: oklch(0.21 0.008 60);
+  --primary-foreground: oklch(0.985 0.003 80);
 
   /* Secondary */
-  --secondary: oklch(0.952 0.0029 84.6);
-  --secondary-foreground: oklch(0.115 0 0);
+  --secondary: oklch(0.955 0.006 75);
+  --secondary-foreground: oklch(0.21 0.008 60);
 
   /* Muted */
-  --muted: oklch(0.952 0.0029 84.6);
-  --muted-foreground: oklch(0.5 0 0);
+  --muted: oklch(0.955 0.006 75);
+  --muted-foreground: oklch(0.48 0.012 60);
 
   /* Accent */
-  --accent: oklch(0.952 0.0029 84.6);
-  --accent-foreground: oklch(0.115 0 0);
+  --accent: oklch(0.955 0.006 75);
+  --accent-foreground: oklch(0.21 0.008 60);
 
   /* Destructive */
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: hsl(0 0% 98%);
 
   /* Semantic colors (project-specific, kept for status-badge / loading-spinner) */
-  --success: hsl(142 76% 36%);
+  --success: oklch(0.56 0.14 150);
   --success-foreground: hsl(0 0% 98%);
 
-  --warning: hsl(45 93% 47%);
+  --warning: oklch(0.62 0.14 70);
   --warning-foreground: hsl(0 0% 98%);
 
-  --info: hsl(217 91% 60%);
+  --info: oklch(0.55 0.17 255);
   --info-foreground: hsl(0 0% 98%);
 
   /* Border & Input */
-  --border: oklch(0.16 0.007 78.1 / 8%);
-  --input: oklch(0.922 0.0029 84.6);
-  --ring: oklch(0.115 0 0 / 30%);
+  --border: oklch(0.3 0.02 60 / 10%);
+  --input: oklch(0.3 0.02 60 / 15%);
+  --ring: oklch(0.3 0.02 60 / 35%);
 
   /* Radius */
-  --radius: 0.75rem;
+  --radius: 0.375rem;
 
   /* Charts */
   --chart-1: oklch(0.87 0 0);
@@ -73,14 +75,21 @@
   --chart-5: oklch(0.269 0 0);
 
   /* Sidebar */
-  --sidebar: oklch(0.965 0.0025 48.7);
-  --sidebar-foreground: oklch(0.115 0 0);
-  --sidebar-primary: oklch(0.115 0 0);
-  --sidebar-primary-foreground: oklch(0.991 0 0);
-  --sidebar-accent: oklch(0.115 0 0 / 4%);
-  --sidebar-accent-foreground: oklch(0.115 0 0);
-  --sidebar-border: oklch(0.16 0.007 78.1 / 8%);
-  --sidebar-ring: oklch(0.115 0 0 / 30%);
+  --sidebar: oklch(0.955 0.007 75);
+  --sidebar-foreground: oklch(0.21 0.008 60);
+  --sidebar-primary: oklch(0.21 0.008 60);
+  --sidebar-primary-foreground: oklch(0.985 0.003 80);
+  --sidebar-accent: oklch(0.3 0.02 60 / 6%);
+  --sidebar-accent-foreground: oklch(0.21 0.008 60);
+  --sidebar-border: oklch(0.3 0.02 60 / 10%);
+  --sidebar-ring: oklch(0.3 0.02 60 / 35%);
+
+  /* Sidebar glow, links, inline code */
+  --sidebar-glow-top: oklch(0.88 0.06 210 / 55%);
+  --sidebar-glow-bottom: oklch(0.92 0.06 75 / 60%);
+  --link: oklch(0.5 0.12 230);
+  --inline-code-bg: oklch(0.75 0.15 55 / 12%);
+  --inline-code-fg: oklch(0.48 0.13 45);
 }
 
 @theme inline {
@@ -125,6 +134,9 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-link: var(--link);
+  --color-inline-code: var(--inline-code-bg);
+  --color-inline-code-foreground: var(--inline-code-fg);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -139,44 +151,54 @@
   color-scheme: dark;
   /* Muted and secondary sit one step above the card so hover and selected
      fills stay visible on cards, not only on the page background. */
-  --background: oklch(0.183 0.0026 67.7);
-  --foreground: oklch(0.991 0 0);
-  --card: oklch(0.24 0.004 84.6);
-  --card-foreground: oklch(0.991 0 0);
-  --popover: oklch(0.24 0.004 84.6);
-  --popover-foreground: oklch(0.991 0 0);
-  --primary: oklch(0.991 0 0);
-  --primary-foreground: oklch(0.115 0 0);
-  --secondary: oklch(0.281 0.0039 84.6);
-  --secondary-foreground: oklch(0.991 0 0);
-  --muted: oklch(0.281 0.0039 84.6);
-  --muted-foreground: oklch(0.699 0 0);
-  --accent: oklch(0.281 0.0039 84.6);
-  --accent-foreground: oklch(0.991 0 0);
+  --background: oklch(0.21 0.005 70);
+  --foreground: oklch(0.95 0.004 80);
+  --card: oklch(0.255 0.006 70);
+  --card-foreground: oklch(0.95 0.004 80);
+  --popover: oklch(0.265 0.006 70);
+  --popover-foreground: oklch(0.95 0.004 80);
+  --primary: oklch(0.95 0.004 80);
+  --primary-foreground: oklch(0.21 0.005 70);
+  --secondary: oklch(0.3 0.007 70);
+  --secondary-foreground: oklch(0.95 0.004 80);
+  --muted: oklch(0.3 0.007 70);
+  --muted-foreground: oklch(0.72 0.008 75);
+  --accent: oklch(0.3 0.007 70);
+  --accent-foreground: oklch(0.95 0.004 80);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.991 0 0 / 8%);
-  --input: oklch(0.991 0 0 / 10%);
-  --ring: oklch(0.991 0 0 / 30%);
+  --border: oklch(0.95 0.01 80 / 8%);
+  --input: oklch(0.95 0.01 80 / 10%);
+  --ring: oklch(0.95 0.01 80 / 28%);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0.0025 67.7);
-  --sidebar-foreground: oklch(0.991 0 0);
-  --sidebar-primary: oklch(0.991 0 0);
-  --sidebar-primary-foreground: oklch(0.115 0 0);
-  --sidebar-accent: oklch(0.991 0 0 / 8%);
-  --sidebar-accent-foreground: oklch(0.991 0 0);
-  --sidebar-border: oklch(0.991 0 0 / 8%);
-  --sidebar-ring: oklch(0.991 0 0 / 30%);
+  --sidebar: oklch(0.255 0.006 70);
+  --sidebar-foreground: oklch(0.95 0.004 80);
+  --sidebar-primary: oklch(0.95 0.004 80);
+  --sidebar-primary-foreground: oklch(0.21 0.005 70);
+  --sidebar-accent: oklch(0.95 0.01 80 / 8%);
+  --sidebar-accent-foreground: oklch(0.95 0.004 80);
+  --sidebar-border: oklch(0.95 0.01 80 / 8%);
+  --sidebar-ring: oklch(0.95 0.01 80 / 35%);
+
+  /* Sidebar glow, links, inline code, state colors */
+  --success: oklch(0.72 0.15 150);
+  --warning: oklch(0.78 0.14 80);
+  --info: oklch(0.7 0.14 255);
+  --sidebar-glow-top: oklch(0.5 0.07 220 / 30%);
+  --sidebar-glow-bottom: oklch(0.5 0.07 60 / 24%);
+  --link: oklch(0.78 0.1 215);
+  --inline-code-bg: oklch(0.83 0.11 60 / 10%);
+  --inline-code-fg: oklch(0.83 0.11 60);
 }
 
 /*
  * Fluid Functionalism tokens — read by the command menu (@stinger/ui/command-menu)
  * and its vendored helpers in packages/ui/src/fluid/. Surfaces, fills and the
- * focus ring derive from the stinger palette above so the menu stays warm
- * monochrome; only the layered shadows carry raw values.
+ * focus ring derive from the stinger palette above so the menu matches
+ * it; only the layered shadows carry raw values.
  */
 :root {
   --surface-1: var(--background);
@@ -517,7 +539,18 @@
   cursor: pointer;
 }
 
+/* The glow behind the sidebar and around the page panel (Layout). */
+@utility sidebar-surface {
+  background-color: var(--sidebar);
+  background-image:
+    radial-gradient(70% 60% at 0% 0%, var(--sidebar-glow-top), transparent 70%),
+    radial-gradient(70% 60% at 100% 100%, var(--sidebar-glow-bottom), transparent 70%);
+}
+
 @layer base {
+  ::selection {
+    background: color-mix(in oklab, var(--info) 28%, transparent);
+  }
   * {
     @apply border-border outline-ring/50;
   }

@@ -98,7 +98,8 @@ three-way merge. They send stinger/ fixes back with `make stinger-upstream`. See
 [docs/stinger/sync.md](docs/stinger/sync.md).
 
 The UI in `web/vendor/stinger` is refreshed from a source checkout with
-`web/scripts/sync-ui.sh` (in stinger-go only).
+`web/scripts/sync-ui.sh` (in stinger-go only), which then applies the theme
+(`web/scripts/theme.patch`).
 
 ## Credits
 

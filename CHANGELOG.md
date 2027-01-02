@@ -3,6 +3,22 @@
 `go run ./.stinger sync` shows the sections between a project's version and the
 one it syncs to. Each `## x.y.z` heading matches `.stinger/VERSION`.
 
+## 0.4.0
+
+A new theme for the UI kit: the warm stone palette of [tiny-agents](https://github.com/AshikNesin/tiny-agents), in place of black and white. It arrives with `make stinger-sync`.
+
+- Warm surfaces and smaller corners (`--radius` is 0.375rem). On a wide screen the sidebar has a soft blue and amber glow and the page is a rounded panel beside it. Settings and apps with their own `header` keep a plain page.
+- New colors for your pages: `text-link`, `bg-inline-code` and `text-inline-code-foreground`. `success`, `warning` and `info` have dark-mode values.
+- To keep your own colors, set the variables in a stylesheet imported after `@stinger/shell/index.css`.
+
+**Changed: check your code**
+
+- On a wide screen `<main>` scrolls, not the window. Code that reads or sets `window.scrollY` needs the `<main>` element, and a `sticky` element's offset now counts `<main>`'s padding.
+
+**Fixed**
+
+- Your own pages' Tailwind classes get CSS. The kit's stylesheet looked for class names in `web/vendor` only, so a class that no kit component used did nothing.
+
 ## 0.3.4
 
 - A job claim reads only its own names' jobs. Migration 008 replaces `jobs_claim_idx` with one led by the name: a worker whose names were rare among 100,000 due jobs of other names read all of them (14 ms a claim, now 1.4 ms for 10 jobs over 10 priorities, 0.14 ms over one). A worker with more than 100 handlers claims the old way.
