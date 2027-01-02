@@ -66,7 +66,7 @@ func redirectURIProblem(value string) string {
 	if err != nil || u.Scheme == "" {
 		return value + " is not an absolute URI"
 	}
-	if u.Fragment != "" {
+	if u.Fragment != "" || strings.Contains(value, "#") { // a bare "#" too (RFC 6749 §3.1.2)
 		return value + " has a fragment"
 	}
 	scheme := strings.ToLower(u.Scheme)
@@ -89,15 +89,17 @@ func redirectURIMatches(registered []string, requested string) bool {
 		}
 	}
 	want, err := url.Parse(requested)
-	if err != nil || strings.ToLower(want.Scheme) != "http" || !isLoopbackHost(want.Hostname()) {
-		return false
+	if err != nil || strings.ToLower(want.Scheme) != "http" || !isLoopbackHost(want.Hostname()) ||
+		want.User != nil || want.Fragment != "" || strings.Contains(requested, "#") {
+		return false // only the port may differ: no credentials, no fragment
 	}
 	for _, r := range registered {
 		have, err := url.Parse(r)
 		if err != nil {
 			continue
 		}
-		if strings.ToLower(have.Scheme) == "http" && strings.EqualFold(have.Hostname(), want.Hostname()) &&
+		if strings.ToLower(have.Scheme) == "http" && have.User == nil && !strings.Contains(r, "#") &&
+			strings.EqualFold(have.Hostname(), want.Hostname()) &&
 			pathOrSlash(have) == pathOrSlash(want) && have.RawQuery == want.RawQuery {
 			return true
 		}

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/bharathvaj-ganesan/stinger-go/stinger/core/api"
+	"github.com/bharathvaj-ganesan/stinger-go/stinger/core/sqlitedb"
 )
 
 // Transitions: every write that creates a job row or moves one between
@@ -62,7 +63,7 @@ func assertJobName(name string) error {
 	return nil
 }
 
-type scanner interface{ Scan(...any) error }
+type scanner = sqlitedb.Scanner
 
 func msPtr(v sql.NullInt64) *time.Time {
 	if !v.Valid {
@@ -111,20 +112,7 @@ func scanSchedule(row scanner) (Schedule, error) {
 }
 
 func (q *Queue) queryJobs(ctx context.Context, query string, args ...any) ([]Job, error) {
-	rows, err := q.db.QueryContext(ctx, query, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []Job{}
-	for rows.Next() {
-		j, err := scanJob(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, j)
-	}
-	return out, rows.Err()
+	return sqlitedb.Collect(scanJob)(q.db.QueryContext(ctx, query, args...))
 }
 
 func (q *Queue) queryJob(ctx context.Context, query string, args ...any) (*Job, error) {
@@ -342,6 +330,11 @@ func (q *Queue) operatorUpdate(ctx context.Context, action Action, id string) (*
 	}
 	changed, err := q.queryJob(ctx, `UPDATE jobs SET `+s.sql()+` WHERE id = ? AND state IN (`+placeholders(len(allowed))+`) RETURNING `+jobColumns, args...)
 	if err != nil {
+		// A cancelled or failed job gave up its singleton key; another job
+		// that took it since is waiting or running (jobs_singleton_idx).
+		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+			return nil, api.Conflict(fmt.Sprintf("Cannot %s job %s: another job with its singleton key is waiting or running", action, id))
+		}
 		return nil, err
 	}
 	if changed != nil {
@@ -444,24 +437,46 @@ func (q *Queue) failAttempt(ctx context.Context, job *Job, cause error, timedOut
 	return q.landed(next), nil
 }
 
+// claimPriorities is how many priorities of waiting jobs a claim takes
+// one at a time, each through jobs_claim_idx. Past that many it takes the
+// rest with one statement that sorts every due job.
+const claimPriorities = 32
+
 // claim moves up to limit due created jobs named in names to active,
 // highest priority first.
+//
+// A queue usually holds a few priorities, so claim walks those of its
+// names from the highest: within one, jobs_claim_idx lists each name's
+// waiting jobs in claim order, and the statement reads only the first few
+// of each. Its cost does not grow with the backlog, its own or another
+// worker's. Each statement is a compare-and-set, so two
+// workers never claim the same job.
 func (q *Queue) claim(ctx context.Context, names []string, limit int, now time.Time) ([]Job, error) {
 	if len(names) == 0 || limit <= 0 {
 		return nil, nil
 	}
-	args := []any{now.UnixMilli(), now.UnixMilli()}
-	for _, n := range names {
-		args = append(args, n)
-	}
-	args = append(args, limit)
-	claimed, err := q.queryJobs(ctx, `UPDATE jobs SET state = 'active', started_at = ?
-		WHERE state = 'created' AND id IN (
-			SELECT id FROM jobs WHERE state = 'created' AND run_at <= ? AND name IN (`+placeholders(len(names))+`)
-			ORDER BY priority DESC, run_at ASC, created_at ASC LIMIT ?)
-		RETURNING `+jobColumns, args...)
-	if err != nil {
-		return nil, err
+	var claimed []Job
+	var below *int // the priority walked last: the next is the highest under it
+	for step := 0; len(claimed) < limit; step++ {
+		var priority *int
+		if step < claimPriorities && len(names) <= claimNames {
+			p, ok, err := q.nextPriority(ctx, names, below)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				break
+			}
+			priority, below = &p, &p
+		}
+		got, err := q.claimDue(ctx, names, limit-len(claimed), now, priority)
+		if err != nil {
+			return nil, err
+		}
+		claimed = append(claimed, got...)
+		if priority == nil {
+			break
+		}
 	}
 	// RETURNING does not keep the subquery's order.
 	slices.SortStableFunc(claimed, func(a, b Job) int {
@@ -474,4 +489,63 @@ func (q *Queue) claim(ctx context.Context, names []string, limit int, now time.T
 		return a.CreatedAt.Compare(b.CreatedAt)
 	})
 	return claimed, nil
+}
+
+// claimNames is how many names a claim reads through the index, one
+// branch of a compound SELECT each (SQLite allows 500). A worker with
+// more handlers than that claims with the sorted statement.
+const claimNames = 100
+
+// nextPriority returns the highest priority of a created job of names,
+// under below when it is set: one index seek per name, however many jobs
+// wait.
+func (q *Queue) nextPriority(ctx context.Context, names []string, below *int) (int, bool, error) {
+	branch := `SELECT max(priority) AS p FROM jobs INDEXED BY jobs_claim_idx WHERE state = 'created' AND name = ?`
+	if below != nil {
+		branch += ` AND priority < ?`
+	}
+	var args []any
+	for _, n := range names {
+		args = append(args, n)
+		if below != nil {
+			args = append(args, *below)
+		}
+	}
+	var p sql.NullInt64
+	err := q.stmts.QueryRow(ctx, q.db, `SELECT max(p) FROM (`+repeat(branch, " UNION ALL ", len(names))+`)`, args...).Scan(&p)
+	return int(p.Int64), p.Valid, err
+}
+
+func repeat(s, sep string, n int) string {
+	return strings.TrimSuffix(strings.Repeat(s+sep, n), sep)
+}
+
+// claimDue claims up to limit due jobs: of one priority, the first few of
+// each name in index order and of those the first, or with priority nil
+// of any, sorted.
+func (q *Queue) claimDue(ctx context.Context, names []string, limit int, now time.Time, priority *int) ([]Job, error) {
+	args := []any{now.UnixMilli()}
+	var pick string
+	if priority == nil {
+		pick = `SELECT id FROM jobs WHERE state = 'created' AND run_at <= ? AND name IN (` + placeholders(len(names)) + `)
+			ORDER BY priority DESC, run_at ASC, created_at ASC LIMIT ?`
+		args = append(args, now.UnixMilli())
+		for _, n := range names {
+			args = append(args, n)
+		}
+	} else {
+		branch := `SELECT * FROM (SELECT id, run_at, created_at FROM jobs INDEXED BY jobs_claim_idx
+			WHERE state = 'created' AND name = ? AND priority = ? AND run_at <= ?
+			ORDER BY run_at ASC, created_at ASC LIMIT ?)`
+		for _, n := range names {
+			args = append(args, n, *priority, now.UnixMilli(), limit)
+		}
+		pick = `SELECT id FROM (` + repeat(branch, " UNION ALL ", len(names)) + `) ORDER BY run_at ASC, created_at ASC LIMIT ?`
+	}
+	args = append(args, limit)
+	// +state keeps the planner off the state indexes: it finds the few
+	// chosen rows by id, and does not visit every waiting job.
+	return sqlitedb.Collect(scanJob)(q.stmts.Query(ctx, q.db, `UPDATE jobs SET state = 'active', started_at = ?
+		WHERE +state = 'created' AND id IN (`+pick+`)
+		RETURNING `+jobColumns, args...))
 }

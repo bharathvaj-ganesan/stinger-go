@@ -43,6 +43,7 @@ import (
 	"github.com/bharathvaj-ganesan/stinger-go/stinger/core/config"
 	"github.com/bharathvaj-ganesan/stinger-go/stinger/core/kv"
 	"github.com/bharathvaj-ganesan/stinger-go/stinger/core/ratelimit"
+	"github.com/bharathvaj-ganesan/stinger-go/stinger/core/sqlitedb"
 )
 
 // ChallengeTTL is how long an issued challenge can be verified.
@@ -248,20 +249,7 @@ func deviceName(attachment string, transports []string) string {
 }
 
 func (s *Service) passkeysFor(ctx context.Context, userID int64) ([]row, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+rowColumns+` FROM passkeys WHERE user_id = ? ORDER BY created_at DESC, id DESC`, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []row{}
-	for rows.Next() {
-		r, err := scanRow(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, r)
-	}
-	return out, rows.Err()
+	return sqlitedb.Collect(scanRow)(s.db.QueryContext(ctx, `SELECT `+rowColumns+` FROM passkeys WHERE user_id = ? ORDER BY created_at DESC, id DESC`, userID))
 }
 
 func (s *Service) count(ctx context.Context, userID int64) (int, error) {
