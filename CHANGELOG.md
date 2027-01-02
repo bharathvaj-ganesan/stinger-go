@@ -3,6 +3,10 @@
 `go run ./.stinger sync` shows the sections between a project's version and the
 one it syncs to. Each `## x.y.z` heading matches `.stinger/VERSION`.
 
+## 0.6.0
+
+- An app switcher, for a product made of several apps: set `apps` in your `ShellConfig` and the brand at the top of the sidebar opens a menu of them. Without `apps` nothing changes.
+
 ## 0.5.0
 
 The UI kit has the look of [pi.dev](https://pi.dev), light and dark, in place of 0.4.0's warm stone. The kit now owns the whole look, and apps only use it: see [ADR 0001](docs/stinger/adr/0001-the-ui-theme-lives-in-the-kit.md).

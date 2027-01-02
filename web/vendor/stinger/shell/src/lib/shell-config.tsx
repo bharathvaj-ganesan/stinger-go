@@ -49,8 +49,22 @@ export interface ShellBrand {
   to?: string;
 }
 
+/** A part of the product with pages of its own, such as "Billing". */
+export interface ShellApp {
+  label: string;
+  icon?: LucideIcon;
+  /** Its first page. The app is the current one on this path and below it. */
+  to: string;
+}
+
 export interface ShellConfig {
   brand?: ShellBrand;
+  /**
+   * With two or more, the brand at the top of the sidebar opens a menu to
+   * switch between them instead of linking to `brand.to`. Include the home
+   * page (`/`) if people should get back to it from there.
+   */
+  apps?: ShellApp[];
   /** The app's destinations, in display order. Logout and the theme menu are always added. */
   nav?: NavDestination[];
   login?: {
@@ -78,6 +92,7 @@ export function useShellConfig() {
   return {
     ...config,
     brand,
+    apps: config.apps ?? [],
     nav: (config.nav ?? []).filter((destination) => !destination.adminOnly || user?.isAdmin),
   };
 }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@stinger/ui/lib/utils";
 import { Circle, PanelLeftClose, PanelLeft } from "lucide-react";
 import { isNavActive, type NavDestination, type ShellBrand } from "@stinger/shell/lib/shell-config";
+import { AppSwitcher } from "./AppSwitcher";
 import { CommandPaletteTrigger } from "./CommandPalette";
 
 interface SidebarNavProps {
@@ -16,6 +17,8 @@ interface SidebarNavProps {
   onCollapsedChange: (collapsed: boolean) => void;
   footer?: ReactNode;
   brand: Required<ShellBrand>;
+  /** The brand opens the app switcher instead of linking home. The sidebar is a little wider, for its arrow. */
+  switcher?: boolean;
 }
 
 const ICON_BTN =
@@ -45,6 +48,7 @@ export function SidebarNav({
   onCollapsedChange,
   footer,
   brand,
+  switcher = false,
 }: SidebarNavProps) {
   const isActive = (item: NavDestination) => isNavActive(pathname, item.to);
 
@@ -116,26 +120,31 @@ export function SidebarNav({
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex flex-col overflow-hidden border-r-[0.5px] border-sidebar-border bg-sidebar text-sidebar-foreground",
           // Mobile: fixed width, slide via translate.
-          "w-56 transition-transform duration-300 ease-in-out",
+          switcher ? "w-60" : "w-56",
+          "transition-transform duration-300 ease-in-out",
           open ? "translate-x-0" : "-translate-x-full",
           // Desktop: always visible, animate width between rail and full.
           "lg:translate-x-0 lg:transition-[width] lg:duration-300 lg:ease-in-out",
-          collapsed ? "lg:w-16" : "lg:w-56",
+          collapsed ? "lg:w-16" : switcher ? "lg:w-60" : "lg:w-56",
         )}
       >
         {/* Mobile drawer — always expanded content. Hidden on desktop. */}
         <div className={cn("flex h-full flex-col", open ? "flex" : "hidden", "lg:hidden")}>
           <div className="flex h-14 shrink-0 items-center justify-between gap-1 px-3">
-            <Link
-              to={brandTo}
-              onClick={() => onOpenChange(false)}
-              className="flex min-w-0 items-center gap-2 text-sm font-semibold"
-            >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
-                <BrandMark className="size-4" />
-              </span>
-              <span className="truncate">{brandLabel}</span>
-            </Link>
+            {switcher ? (
+              <AppSwitcher onNavigate={() => onOpenChange(false)} />
+            ) : (
+              <Link
+                to={brandTo}
+                onClick={() => onOpenChange(false)}
+                className="flex min-w-0 items-center gap-2 text-sm font-semibold"
+              >
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
+                  <BrandMark className="size-4" />
+                </span>
+                <span className="truncate">{brandLabel}</span>
+              </Link>
+            )}
 
             <div className="flex items-center gap-0.5">
               <CommandPaletteTrigger />
@@ -158,6 +167,7 @@ export function SidebarNav({
         {/* Desktop collapsed rail — only on desktop when collapsed. */}
         <div className={cn("hidden h-full flex-col", collapsed ? "lg:flex" : "lg:hidden")}>
           <div className="flex shrink-0 flex-col items-center gap-1 px-3 py-3">
+            {switcher && <AppSwitcher variant="logo" />}
             <button
               type="button"
               onClick={() => onCollapsedChange(false)}
@@ -177,12 +187,16 @@ export function SidebarNav({
         {/* Desktop expanded — only on desktop when not collapsed. */}
         <div className={cn("hidden h-full flex-col", !collapsed ? "lg:flex" : "lg:hidden")}>
           <div className="flex h-14 shrink-0 items-center justify-between gap-1 px-3">
-            <Link to={brandTo} className="flex min-w-0 items-center gap-2 text-sm font-semibold">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
-                <BrandMark className="size-4" />
-              </span>
-              <span className="truncate transition-opacity duration-200">{brandLabel}</span>
-            </Link>
+            {switcher ? (
+              <AppSwitcher />
+            ) : (
+              <Link to={brandTo} className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
+                  <BrandMark className="size-4" />
+                </span>
+                <span className="truncate transition-opacity duration-200">{brandLabel}</span>
+              </Link>
+            )}
 
             <div className="flex items-center gap-0.5">
               <CommandPaletteTrigger />

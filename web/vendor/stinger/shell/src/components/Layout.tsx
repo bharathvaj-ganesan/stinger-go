@@ -8,6 +8,7 @@ import {
   CommandPaletteDialog,
   type CommandGroupEntry,
 } from "./CommandPalette";
+import { AppSwitcher } from "./AppSwitcher";
 import { SidebarNav } from "./SidebarNav";
 import {
   DropdownMenu,
@@ -171,7 +172,8 @@ export function Layout({
   const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
   const location = useLocation();
-  const { brand, nav } = useShellConfig();
+  const { brand, nav, apps } = useShellConfig();
+  const switcher = apps.length > 1;
   const signOut = useSignOut();
   const setPaletteOpen = useCommandPaletteStore((state) => state.setOpen);
   const openingPalette = useRef(false);
@@ -225,6 +227,7 @@ export function Layout({
             <SidebarNav
               items={nav.filter((item) => item.primary)}
               brand={brand}
+              switcher={switcher}
               pathname={location.pathname}
               open={sidebarOpen}
               onOpenChange={setSidebarOpen}
@@ -239,7 +242,7 @@ export function Layout({
       <div
         className={cn(
           "transition-[padding] duration-300 ease-in-out",
-          showSidebar && (collapsed ? "lg:pl-16" : "lg:pl-56"),
+          showSidebar && (collapsed ? "lg:pl-16" : switcher ? "lg:pl-60" : "lg:pl-56"),
         )}
       >
         {/* Top bar — mobile (sidebar toggle + brand + search icon). */}
@@ -257,9 +260,13 @@ export function Layout({
                 <PanelLeft className="size-4" />
               )}
             </Button>
-            <Link to={brand.to} className="text-sm font-semibold">
-              {brand.label}
-            </Link>
+            {switcher ? (
+              <AppSwitcher variant="name" />
+            ) : (
+              <Link to={brand.to} className="text-sm font-semibold">
+                {brand.label}
+              </Link>
+            )}
             <div className="ml-auto">
               <CommandPaletteTrigger />
             </div>
