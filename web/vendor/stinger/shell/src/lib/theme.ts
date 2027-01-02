@@ -1,3 +1,6 @@
+// The typefaces load from here, not from index.css: an @import there is inlined
+// by Tailwind before Vite sees it, which loses the font files.
+import "../../../fonts/niphra.css";
 import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 
@@ -13,7 +16,7 @@ export const THEME_OPTIONS: ReadonlyArray<{ value: Theme; label: string; icon: L
   { value: "system", label: "System", icon: Monitor },
 ];
 
-let defaultTheme: Theme = "dark";
+let defaultTheme: Theme = "system";
 let systemThemeQuery: MediaQueryList | undefined;
 let systemThemeListener: (() => void) | undefined;
 const listeners = new Set<() => void>();
@@ -107,8 +110,8 @@ export function resolveTheme(theme: Theme): ResolvedTheme {
 /**
  * Apply the persisted theme before the first React render.
  *
- * Apps may call `setDefaultTheme()` before this to override the shell's dark
- * default while retaining each user's stored preference.
+ * Apps may call `setDefaultTheme()` before this to override the shell's
+ * default (the computer's setting) while retaining each user's stored preference.
  */
 export function initTheme(): Theme {
   const theme = getTheme();

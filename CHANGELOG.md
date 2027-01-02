@@ -3,6 +3,23 @@
 `go run ./.stinger sync` shows the sections between a project's version and the
 one it syncs to. Each `## x.y.z` heading matches `.stinger/VERSION`.
 
+## 0.5.0
+
+The UI kit has the look of [pi.dev](https://pi.dev), light and dark, in place of 0.4.0's warm stone. The kit now owns the whole look, and apps only use it: see [ADR 0001](docs/stinger/adr/0001-the-ui-theme-lives-in-the-kit.md).
+
+- Flat neutral pages, hairline borders, 3px corners, grey-filled inputs and one muted blue. Headings are serif. The typefaces (Niphra, SIL Open Font License) come with the kit, in `web/vendor/stinger/fonts`.
+- The app follows the computer's light or dark setting until someone picks one. It was dark by default; `setDefaultTheme("dark")` before `initTheme()` brings that back.
+- For your pages: a plain `<h2>` is a section heading, `Badge` has `info`, `success` and `warning`, and `@stinger/ui/typography` has `linkClass`, `inlineCodeClass` and `codeBlockClass`. `--font-sans`, `--font-heading` and `--font-mono` are CSS variables.
+- Anything clickable shows the hand cursor.
+
+**Changed: check your code**
+
+- The window scrolls again, not `<main>`: undo what you changed for 0.4.0.
+- `sidebar-surface` and the `--sidebar-glow-*` variables are gone.
+- `text-sm` is 15px and `text-xs` 13px, for the new typeface.
+- Remove `@fontsource-variable/inter` from your `main.tsx` and `package.json`: nothing uses it.
+- Delete styles your app copied from the kit: colors, fonts, heading sizes, cursors.
+
 ## 0.4.0
 
 A new theme for the UI kit: the warm stone palette of [tiny-agents](https://github.com/AshikNesin/tiny-agents), in place of black and white. It arrives with `make stinger-sync`.

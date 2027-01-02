@@ -10,6 +10,7 @@ A Go app built on stinger-go.
   - Never import `app/` from `stinger/`.
 - **`web/vendor/stinger/`: the React UI kit.** Vendored and synced.
   - Don't edit it. Change behaviour from `web/src` and the shell's config.
+  - It owns the look: colors, fonts, sizes, corners, cursors. In `web/src`, use its components, classes and tokens, and never define your own. A look that is missing goes into the kit in stinger-go first (`docs/stinger/adr/0001-the-ui-theme-lives-in-the-kit.md`).
 - **`.stinger/`: the sync tool.**
 
 ## Commands

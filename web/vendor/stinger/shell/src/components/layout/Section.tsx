@@ -32,8 +32,8 @@ export function Section({ children, className, title, description, meta, actions
       {hasHeader && (
         <div className="mb-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              {title && <h2 className="text-sm font-medium text-foreground">{title}</h2>}
+            <div className="flex min-w-0 items-baseline gap-2">
+              {title && <h2>{title}</h2>}
               {meta && <span className="text-xs text-muted-foreground">{meta}</span>}
             </div>
             {actions && <div className="flex flex-shrink-0 items-center gap-2">{actions}</div>}

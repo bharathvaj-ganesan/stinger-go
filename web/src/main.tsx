@@ -1,10 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
-// Inter loads from JS, not from the shell CSS: an @import there is inlined by
-// Tailwind before Vite sees it, so the fonts' relative url()s were never
-// emitted and production served index.html in their place.
-import "@fontsource-variable/inter";
 import "@stinger/shell/index.css";
 import { initTheme } from "@stinger/shell/lib/theme";
 import { ShellQueryProvider, createShellQueryClient } from "@stinger/shell/lib/query-client";

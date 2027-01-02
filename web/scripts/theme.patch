@@ -1,59 +1,36 @@
-diff --git a/web/vendor/stinger/shell/src/components/Layout.tsx b/web/vendor/stinger/shell/src/components/Layout.tsx
-index 6679f0b..9b88b67 100644
---- a/web/vendor/stinger/shell/src/components/Layout.tsx
-+++ b/web/vendor/stinger/shell/src/components/Layout.tsx
-@@ -212,7 +212,14 @@ export function Layout({
-     />
-   );
-   return (
--    <div className={cn("min-h-dvh bg-background text-foreground", className)}>
-+    <div
-+      className={cn(
-+        "min-h-dvh bg-background text-foreground",
-+        // Desktop: the sidebar's glow frames a rounded panel, which scrolls.
-+        showSidebar && "lg:sidebar-surface lg:h-dvh lg:min-h-0 lg:overflow-hidden",
-+        className,
-+      )}
-+    >
-       {/* Single shared command palette dialog — mounted once. */}
-       <CommandPaletteDialog groups={commandGroups} builtIns={commandBuiltIns} />
-       {nav.map((item) =>
-@@ -239,6 +246,7 @@ export function Layout({
-       <div
-         className={cn(
-           "transition-[padding] duration-300 ease-in-out",
-+          showSidebar && "lg:h-full lg:py-2 lg:pr-2",
-           showSidebar && (collapsed ? "lg:pl-16" : "lg:pl-56"),
-         )}
-       >
-@@ -272,7 +280,8 @@ export function Layout({
-             // min-height would overflow the visible area (100dvh tracks it).
-             // The 3.5rem offset only exists where the mobile top bar renders.
-             "w-full",
--            showSidebar && "min-h-[calc(100dvh-3.5rem)]",
-+            showSidebar &&
-+              "min-h-[calc(100dvh-3.5rem)] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:rounded-xl lg:border lg:border-border lg:bg-background",
-             padded && !fullPage && "px-4 pb-10 pt-6 sm:px-6 lg:px-8",
-             mainClassName,
-           )}
-diff --git a/web/vendor/stinger/shell/src/components/SidebarNav.tsx b/web/vendor/stinger/shell/src/components/SidebarNav.tsx
-index cee594f..b9fa349 100644
---- a/web/vendor/stinger/shell/src/components/SidebarNav.tsx
-+++ b/web/vendor/stinger/shell/src/components/SidebarNav.tsx
-@@ -120,6 +120,8 @@ export function SidebarNav({
-           open ? "translate-x-0" : "-translate-x-full",
-           // Desktop: always visible, animate width between rail and full.
-           "lg:translate-x-0 lg:transition-[width] lg:duration-300 lg:ease-in-out",
-+          // The glow behind it comes from Layout.
-+          "lg:border-r-0 lg:bg-transparent",
-           collapsed ? "lg:w-16" : "lg:w-56",
-         )}
-       >
+diff --git a/web/vendor/stinger/jobs/src/client/components/JobsFilters.tsx b/web/vendor/stinger/jobs/src/client/components/JobsFilters.tsx
+index 2691cbf..84a2fa3 100644
+--- a/web/vendor/stinger/jobs/src/client/components/JobsFilters.tsx
++++ b/web/vendor/stinger/jobs/src/client/components/JobsFilters.tsx
+@@ -44,7 +44,7 @@ export function JobsFilters({ filter }: Props) {
+         {/* These tabs filter one list (there are no tab panels to control),
+             and the overflow menu sits beside the tab list, not inside it:
+             a tablist may only hold tabs. */}
+-        <div className="bg-muted inline-flex h-9 items-center rounded-xl p-[3px]">
++        <div className="bg-transparent inline-flex h-9 items-center rounded-xl p-[3px]">
+           <TabsList className="h-full bg-transparent p-0">
+             {primaryOptions.map((option) => (
+               <TabsTrigger key={option.value} value={option.value} aria-controls={undefined}>
+diff --git a/web/vendor/stinger/shell/src/components/layout/Section.tsx b/web/vendor/stinger/shell/src/components/layout/Section.tsx
+index 368db4a..42ffe12 100644
+--- a/web/vendor/stinger/shell/src/components/layout/Section.tsx
++++ b/web/vendor/stinger/shell/src/components/layout/Section.tsx
+@@ -32,8 +32,8 @@ export function Section({ children, className, title, description, meta, actions
+       {hasHeader && (
+         <div className="mb-3">
+           <div className="flex items-center justify-between gap-2">
+-            <div className="flex min-w-0 items-center gap-2">
+-              {title && <h2 className="text-sm font-medium text-foreground">{title}</h2>}
++            <div className="flex min-w-0 items-baseline gap-2">
++              {title && <h2>{title}</h2>}
+               {meta && <span className="text-xs text-muted-foreground">{meta}</span>}
+             </div>
+             {actions && <div className="flex flex-shrink-0 items-center gap-2">{actions}</div>}
 diff --git a/web/vendor/stinger/shell/src/index.css b/web/vendor/stinger/shell/src/index.css
-index fdbf331..d18ad41 100644
+index fdbf331..b5a7354 100644
 --- a/web/vendor/stinger/shell/src/index.css
 +++ b/web/vendor/stinger/shell/src/index.css
-@@ -1,14 +1,16 @@
+@@ -1,69 +1,70 @@
 -/* Scan from the repo root: @tailwindcss/vite otherwise scans only Vite's root
 -   (apps/web) and misses classes used in packages/*. */
 -@import "tailwindcss" source("../../..");
@@ -68,88 +45,95 @@ index fdbf331..d18ad41 100644
  /*
 - * Warm monochrome palette: off-white and near-black surfaces with a faint warm
 - * cast, hairline borders drawn from the foreground, and an achromatic primary.
-+ * Warm stone palette, from tiny-agents (github.com/AshikNesin/tiny-agents, MIT,
-+ * Copyright (c) 2026 Ashik Nesin): warm surfaces, hairline borders, a near-black
-+ * or off-white primary, and a sidebar with a soft blue and amber glow. Colour
-+ * means state: info is under way, success is done.
-  * Raw colour values live only in this file (pnpm check:tokens).
+- * Raw colour values live only in this file (pnpm check:tokens).
++ * The look of pi.dev: flat neutral pages, hairline borders, small corners, one
++ * muted blue, and the Niphra typefaces (../../fonts). Colour means state: blue
++ * is under way, green is done.
++ * Raw colour values live only in this file (docs/stinger/adr/0001).
   */
  :root {
-@@ -16,54 +18,54 @@
+   /* Native controls (scrollbars, form widgets) follow the theme. */
    color-scheme: light;
  
    /* Base colors */
 -  --background: oklch(0.98 0.0017 67.8);
 -  --foreground: oklch(0.115 0 0);
-+  --background: oklch(0.99 0.003 80);
-+  --foreground: oklch(0.21 0.008 60);
++  --background: oklch(0.9914 0 0);
++  --foreground: oklch(0.1776 0 0);
  
    /* Card */
-   --card: oklch(1 0 0);
+-  --card: oklch(1 0 0);
 -  --card-foreground: oklch(0.115 0 0);
-+  --card-foreground: oklch(0.21 0.008 60);
++  --card: oklch(0.9914 0 0);
++  --card-foreground: oklch(0.1776 0 0);
  
    /* Popover */
-   --popover: oklch(1 0 0);
+-  --popover: oklch(1 0 0);
 -  --popover-foreground: oklch(0.115 0 0);
-+  --popover-foreground: oklch(0.21 0.008 60);
++  --popover: oklch(0.9914 0 0);
++  --popover-foreground: oklch(0.1776 0 0);
  
    /* Primary */
 -  --primary: oklch(0.115 0 0);
 -  --primary-foreground: oklch(0.991 0 0);
-+  --primary: oklch(0.21 0.008 60);
-+  --primary-foreground: oklch(0.985 0.003 80);
++  --primary: oklch(0.4815 0.075 231.49);
++  --primary-foreground: oklch(0.9731 0 0);
  
    /* Secondary */
 -  --secondary: oklch(0.952 0.0029 84.6);
 -  --secondary-foreground: oklch(0.115 0 0);
-+  --secondary: oklch(0.955 0.006 75);
-+  --secondary-foreground: oklch(0.21 0.008 60);
++  --secondary: oklch(0.9485 0 0);
++  --secondary-foreground: oklch(0.1776 0 0);
  
    /* Muted */
 -  --muted: oklch(0.952 0.0029 84.6);
 -  --muted-foreground: oklch(0.5 0 0);
-+  --muted: oklch(0.955 0.006 75);
-+  --muted-foreground: oklch(0.48 0.012 60);
++  --muted: oklch(0.9485 0 0);
++  --muted-foreground: oklch(0.4815 0 0);
  
    /* Accent */
 -  --accent: oklch(0.952 0.0029 84.6);
 -  --accent-foreground: oklch(0.115 0 0);
-+  --accent: oklch(0.955 0.006 75);
-+  --accent-foreground: oklch(0.21 0.008 60);
++  --accent: oklch(0.9485 0 0);
++  --accent-foreground: oklch(0.1776 0 0);
  
    /* Destructive */
-   --destructive: oklch(0.577 0.245 27.325);
-   --destructive-foreground: hsl(0 0% 98%);
+-  --destructive: oklch(0.577 0.245 27.325);
+-  --destructive-foreground: hsl(0 0% 98%);
++  --destructive: oklch(0.4815 0.1571 25);
++  --destructive-foreground: oklch(0.9731 0 0);
  
    /* Semantic colors (project-specific, kept for status-badge / loading-spinner) */
 -  --success: hsl(142 76% 36%);
-+  --success: oklch(0.56 0.14 150);
-   --success-foreground: hsl(0 0% 98%);
+-  --success-foreground: hsl(0 0% 98%);
++  --success: oklch(0.4815 0.0826 158.68);
++  --success-foreground: oklch(0.9731 0 0);
  
 -  --warning: hsl(45 93% 47%);
-+  --warning: oklch(0.62 0.14 70);
-   --warning-foreground: hsl(0 0% 98%);
+-  --warning-foreground: hsl(0 0% 98%);
++  --warning: oklch(0.4815 0.0971 82.36);
++  --warning-foreground: oklch(0.9731 0 0);
  
 -  --info: hsl(217 91% 60%);
-+  --info: oklch(0.55 0.17 255);
-   --info-foreground: hsl(0 0% 98%);
+-  --info-foreground: hsl(0 0% 98%);
++  --info: oklch(0.4815 0.075 231.49);
++  --info-foreground: oklch(0.9731 0 0);
  
    /* Border & Input */
 -  --border: oklch(0.16 0.007 78.1 / 8%);
 -  --input: oklch(0.922 0.0029 84.6);
 -  --ring: oklch(0.115 0 0 / 30%);
-+  --border: oklch(0.3 0.02 60 / 10%);
-+  --input: oklch(0.3 0.02 60 / 15%);
-+  --ring: oklch(0.3 0.02 60 / 35%);
++  --border: oklch(0.9141 0 0);
++  --input: oklch(0.8281 0 0);
++  --ring: oklch(0.5688 0.0921 231.49 / 55%);
  
    /* Radius */
 -  --radius: 0.75rem;
-+  --radius: 0.375rem;
++  --radius: 0.1875rem;
  
    /* Charts */
    --chart-1: oklch(0.87 0 0);
-@@ -73,14 +75,21 @@
+@@ -73,20 +74,35 @@
    --chart-5: oklch(0.269 0 0);
  
    /* Sidebar */
@@ -161,25 +145,42 @@ index fdbf331..d18ad41 100644
 -  --sidebar-accent-foreground: oklch(0.115 0 0);
 -  --sidebar-border: oklch(0.16 0.007 78.1 / 8%);
 -  --sidebar-ring: oklch(0.115 0 0 / 30%);
-+  --sidebar: oklch(0.955 0.007 75);
-+  --sidebar-foreground: oklch(0.21 0.008 60);
-+  --sidebar-primary: oklch(0.21 0.008 60);
-+  --sidebar-primary-foreground: oklch(0.985 0.003 80);
-+  --sidebar-accent: oklch(0.3 0.02 60 / 6%);
-+  --sidebar-accent-foreground: oklch(0.21 0.008 60);
-+  --sidebar-border: oklch(0.3 0.02 60 / 10%);
-+  --sidebar-ring: oklch(0.3 0.02 60 / 35%);
++  --sidebar: oklch(0.9828 0 0);
++  --sidebar-foreground: oklch(0.1776 0 0);
++  --sidebar-primary: oklch(0.4815 0.075 231.49);
++  --sidebar-primary-foreground: oklch(0.9731 0 0);
++  --sidebar-accent: oklch(0.1776 0 0 / 8%);
++  --sidebar-accent-foreground: oklch(0.1776 0 0);
++  --sidebar-border: oklch(0.9141 0 0);
++  --sidebar-ring: oklch(0.5688 0.0921 231.49 / 55%);
 +
-+  /* Sidebar glow, links, inline code */
-+  --sidebar-glow-top: oklch(0.88 0.06 210 / 55%);
-+  --sidebar-glow-bottom: oklch(0.92 0.06 75 / 60%);
-+  --link: oklch(0.5 0.12 230);
-+  --inline-code-bg: oklch(0.75 0.15 55 / 12%);
-+  --inline-code-fg: oklch(0.48 0.13 45);
++  /* Links, inline code */
++  --link: oklch(0.4815 0.075 231.49);
++  --inline-code-bg: oklch(0.9485 0 0);
++  --inline-code-fg: oklch(0.3929 0 0);
  }
  
- @theme inline {
-@@ -125,6 +134,9 @@
+-@theme inline {
+-  --font-heading: var(--font-sans);
+-  --font-sans: "Inter Variable", sans-serif;
++/* static: also emitted as variables, for styles written in JavaScript (an editor theme). */
++@theme static {
++  --font-sans: "Niphra Sans", "Helvetica Neue", Arial, sans-serif;
++  --font-heading: "Niphra Serif", Georgia, serif;
++  --font-mono: "Niphra Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
++
++  /* A step up from Tailwind's 14 and 12 px: Niphra Sans is drawn for larger text. */
++  --text-sm: 0.9375rem;
++  --text-sm--line-height: 1.4;
++  --text-xs: 0.8125rem;
++  --text-xs--line-height: 1.4;
++}
+ 
++@theme inline {
+   --color-background: var(--background);
+   --color-foreground: var(--foreground);
+   --color-card: var(--card);
+@@ -125,6 +141,9 @@
    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
    --color-sidebar-border: var(--sidebar-border);
    --color-sidebar-ring: var(--sidebar-ring);
@@ -189,7 +190,7 @@ index fdbf331..d18ad41 100644
  
    --radius-sm: calc(var(--radius) * 0.6);
    --radius-md: calc(var(--radius) * 0.8);
-@@ -139,44 +151,54 @@
+@@ -139,44 +158,52 @@
    color-scheme: dark;
    /* Muted and secondary sit one step above the card so hover and selected
       fills stay visible on cards, not only on the page background. */
@@ -207,27 +208,28 @@ index fdbf331..d18ad41 100644
 -  --muted-foreground: oklch(0.699 0 0);
 -  --accent: oklch(0.281 0.0039 84.6);
 -  --accent-foreground: oklch(0.991 0 0);
-+  --background: oklch(0.21 0.005 70);
-+  --foreground: oklch(0.95 0.004 80);
-+  --card: oklch(0.255 0.006 70);
-+  --card-foreground: oklch(0.95 0.004 80);
-+  --popover: oklch(0.265 0.006 70);
-+  --popover-foreground: oklch(0.95 0.004 80);
-+  --primary: oklch(0.95 0.004 80);
-+  --primary-foreground: oklch(0.21 0.005 70);
-+  --secondary: oklch(0.3 0.007 70);
-+  --secondary-foreground: oklch(0.95 0.004 80);
-+  --muted: oklch(0.3 0.007 70);
-+  --muted-foreground: oklch(0.72 0.008 75);
-+  --accent: oklch(0.3 0.007 70);
-+  --accent-foreground: oklch(0.95 0.004 80);
-   --destructive: oklch(0.704 0.191 22.216);
+-  --destructive: oklch(0.704 0.191 22.216);
 -  --border: oklch(0.991 0 0 / 8%);
 -  --input: oklch(0.991 0 0 / 10%);
 -  --ring: oklch(0.991 0 0 / 30%);
-+  --border: oklch(0.95 0.01 80 / 8%);
-+  --input: oklch(0.95 0.01 80 / 10%);
-+  --ring: oklch(0.95 0.01 80 / 28%);
++  --background: oklch(0.2227 0 0);
++  --foreground: oklch(0.9731 0 0);
++  --card: oklch(0.2227 0 0);
++  --card-foreground: oklch(0.9731 0 0);
++  --popover: oklch(0.2434 0 0);
++  --popover-foreground: oklch(0.9731 0 0);
++  --primary: oklch(0.4815 0.075 231.49);
++  --primary-foreground: oklch(0.9731 0 0);
++  --secondary: oklch(0.3015 0 0);
++  --secondary-foreground: oklch(0.9731 0 0);
++  --muted: oklch(0.3015 0 0);
++  --muted-foreground: oklch(0.742 0 0);
++  --accent: oklch(0.3015 0 0);
++  --accent-foreground: oklch(0.9731 0 0);
++  --destructive: oklch(0.742 0.1087 25);
++  --border: oklch(0.9731 0 0 / 12%);
++  --input: oklch(0.9731 0 0 / 20%);
++  --ring: oklch(0.6556 0.0959 231.49 / 60%);
    --chart-1: oklch(0.87 0 0);
    --chart-2: oklch(0.556 0 0);
    --chart-3: oklch(0.439 0 0);
@@ -241,24 +243,22 @@ index fdbf331..d18ad41 100644
 -  --sidebar-accent-foreground: oklch(0.991 0 0);
 -  --sidebar-border: oklch(0.991 0 0 / 8%);
 -  --sidebar-ring: oklch(0.991 0 0 / 30%);
-+  --sidebar: oklch(0.255 0.006 70);
-+  --sidebar-foreground: oklch(0.95 0.004 80);
-+  --sidebar-primary: oklch(0.95 0.004 80);
-+  --sidebar-primary-foreground: oklch(0.21 0.005 70);
-+  --sidebar-accent: oklch(0.95 0.01 80 / 8%);
-+  --sidebar-accent-foreground: oklch(0.95 0.004 80);
-+  --sidebar-border: oklch(0.95 0.01 80 / 8%);
-+  --sidebar-ring: oklch(0.95 0.01 80 / 35%);
++  --sidebar: oklch(0.201 0 0);
++  --sidebar-foreground: oklch(0.9731 0 0);
++  --sidebar-primary: oklch(0.4815 0.075 231.49);
++  --sidebar-primary-foreground: oklch(0.9731 0 0);
++  --sidebar-accent: oklch(0.9731 0 0 / 8%);
++  --sidebar-accent-foreground: oklch(0.9731 0 0);
++  --sidebar-border: oklch(0.9731 0 0 / 12%);
++  --sidebar-ring: oklch(0.6556 0.0959 231.49 / 60%);
 +
-+  /* Sidebar glow, links, inline code, state colors */
-+  --success: oklch(0.72 0.15 150);
-+  --warning: oklch(0.78 0.14 80);
-+  --info: oklch(0.7 0.14 255);
-+  --sidebar-glow-top: oklch(0.5 0.07 220 / 30%);
-+  --sidebar-glow-bottom: oklch(0.5 0.07 60 / 24%);
-+  --link: oklch(0.78 0.1 215);
-+  --inline-code-bg: oklch(0.83 0.11 60 / 10%);
-+  --inline-code-fg: oklch(0.83 0.11 60);
++  /* Links, inline code, state colors */
++  --success: oklch(0.742 0.0946 158.68);
++  --warning: oklch(0.742 0.1384 82.36);
++  --info: oklch(0.742 0.077 231.49);
++  --link: oklch(0.742 0.077 231.49);
++  --inline-code-bg: oklch(0.3015 0 0);
++  --inline-code-fg: oklch(0.8281 0 0);
  }
  
  /*
@@ -271,18 +271,9 @@ index fdbf331..d18ad41 100644
   */
  :root {
    --surface-1: var(--background);
-@@ -517,7 +539,18 @@
-   cursor: pointer;
+@@ -518,11 +545,15 @@
  }
  
-+/* The glow behind the sidebar and around the page panel (Layout). */
-+@utility sidebar-surface {
-+  background-color: var(--sidebar);
-+  background-image:
-+    radial-gradient(70% 60% at 0% 0%, var(--sidebar-glow-top), transparent 70%),
-+    radial-gradient(70% 60% at 100% 100%, var(--sidebar-glow-bottom), transparent 70%);
-+}
-+
  @layer base {
 +  ::selection {
 +    background: color-mix(in oklab, var(--info) 28%, transparent);
@@ -290,3 +281,300 @@ index fdbf331..d18ad41 100644
    * {
      @apply border-border outline-ring/50;
    }
+   body {
+-    @apply bg-background text-foreground;
++    /* antialiased: without it macOS draws the text heavier and rougher. */
++    @apply bg-background text-foreground antialiased;
+     /* dvh, not vh: on mobile the URL bar eats into 100vh. */
+     min-height: 100dvh;
+     /* A quiet thumb on no track; inherited by every scroll container. */
+@@ -533,4 +564,35 @@
+     /* The page's own scrollbar takes its color from the root element, not body. */
+     scrollbar-color: color-mix(in oklch, var(--muted-foreground) 45%, transparent) transparent;
+   }
++  h1 {
++    @apply font-heading;
++  }
++  /* A plain <h2> is a section heading, no classes needed. */
++  h2 {
++    @apply font-heading text-xl font-normal;
++  }
++}
++
++/* The button blue is too dark for text on the dark page. */
++.dark .text-primary {
++  color: var(--link);
++}
++
++/* Anything you can click shows the hand cursor. Outside any @layer, so it also
++   wins over the components' cursor-default on menu items. */
++:is(
++    a[href],
++    button,
++    summary,
++    select,
++    label[for],
++    [role="button"],
++    [role="tab"],
++    [role="switch"],
++    [role="checkbox"],
++    [role="radio"],
++    [role="option"],
++    [role^="menuitem"]
++  ):not(:disabled, [data-disabled], [aria-disabled="true"]) {
++  cursor: pointer;
+ }
+diff --git a/web/vendor/stinger/shell/src/lib/theme.ts b/web/vendor/stinger/shell/src/lib/theme.ts
+index 53baffa..f855b67 100644
+--- a/web/vendor/stinger/shell/src/lib/theme.ts
++++ b/web/vendor/stinger/shell/src/lib/theme.ts
+@@ -1,3 +1,6 @@
++// The typefaces load from here, not from index.css: an @import there is inlined
++// by Tailwind before Vite sees it, which loses the font files.
++import "../../../fonts/niphra.css";
+ import { useEffect, useState } from "react";
+ import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+ 
+@@ -13,7 +16,7 @@ export const THEME_OPTIONS: ReadonlyArray<{ value: Theme; label: string; icon: L
+   { value: "system", label: "System", icon: Monitor },
+ ];
+ 
+-let defaultTheme: Theme = "dark";
++let defaultTheme: Theme = "system";
+ let systemThemeQuery: MediaQueryList | undefined;
+ let systemThemeListener: (() => void) | undefined;
+ const listeners = new Set<() => void>();
+@@ -107,8 +110,8 @@ export function resolveTheme(theme: Theme): ResolvedTheme {
+ /**
+  * Apply the persisted theme before the first React render.
+  *
+- * Apps may call `setDefaultTheme()` before this to override the shell's dark
+- * default while retaining each user's stored preference.
++ * Apps may call `setDefaultTheme()` before this to override the shell's
++ * default (the computer's setting) while retaining each user's stored preference.
+  */
+ export function initTheme(): Theme {
+   const theme = getTheme();
+diff --git a/web/vendor/stinger/shell/src/pages/auth/Login.tsx b/web/vendor/stinger/shell/src/pages/auth/Login.tsx
+index febaf1a..cdfdcfa 100644
+--- a/web/vendor/stinger/shell/src/pages/auth/Login.tsx
++++ b/web/vendor/stinger/shell/src/pages/auth/Login.tsx
+@@ -27,7 +27,7 @@ const FEATURES = [
+   {
+     icon: Zap,
+     title: "Built for speed",
+-    desc: "Hono on Node or Workers, React with HMR out of the box.",
++    desc: "One Go binary with the UI inside, and SQLite beside it.",
+   },
+   {
+     icon: ShieldCheck,
+diff --git a/web/vendor/stinger/ui/src/badge.tsx b/web/vendor/stinger/ui/src/badge.tsx
+index 6840df1..904ad4c 100644
+--- a/web/vendor/stinger/ui/src/badge.tsx
++++ b/web/vendor/stinger/ui/src/badge.tsx
+@@ -6,7 +6,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
+ import { cn } from "./lib/utils";
+ 
+ const badgeVariants = cva(
+-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
++  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-lg border border-transparent px-1.5 py-0.5 text-xs font-normal whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+   {
+     variants: {
+       variant: {
+@@ -14,6 +14,12 @@ const badgeVariants = cva(
+         secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
+         destructive:
+           "bg-destructive/10 text-[color-mix(in_oklch,var(--destructive)_65%,var(--foreground))] focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
++        /** Under way. The tones mix in the text colour to stay readable on their tint. */
++        info: "bg-info/15 text-[color-mix(in_oklab,var(--info)_65%,var(--foreground))]",
++        /** Done. */
++        success: "bg-success/15 text-[color-mix(in_oklab,var(--success)_65%,var(--foreground))]",
++        /** Needs a look. */
++        warning: "bg-warning/15 text-[color-mix(in_oklab,var(--warning)_65%,var(--foreground))]",
+         outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+         ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
+         link: "text-primary underline-offset-4 hover:underline",
+diff --git a/web/vendor/stinger/ui/src/button.tsx b/web/vendor/stinger/ui/src/button.tsx
+index 3f501e5..331142f 100644
+--- a/web/vendor/stinger/ui/src/button.tsx
++++ b/web/vendor/stinger/ui/src/button.tsx
+@@ -6,13 +6,13 @@ import { mergeProps } from "@base-ui/react/merge-props";
+ import { cn } from "./lib/utils";
+ 
+ const buttonVariants = cva(
+-  "group/button inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring active:not-aria-[haspopup]:scale-[0.97] motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-normal whitespace-nowrap transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring active:not-aria-[haspopup]:scale-[0.97] motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+   {
+     variants: {
+       variant: {
+         default: "bg-primary text-primary-foreground hover:bg-primary/80",
+         outline:
+-          "border-border bg-transparent hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
++          "border-foreground/10 bg-secondary text-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
+         secondary:
+           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+         ghost:
+diff --git a/web/vendor/stinger/ui/src/card.tsx b/web/vendor/stinger/ui/src/card.tsx
+index 05a58fa..a61da66 100644
+--- a/web/vendor/stinger/ui/src/card.tsx
++++ b/web/vendor/stinger/ui/src/card.tsx
+@@ -38,7 +38,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
+     <h3
+       data-slot="card-title"
+       className={cn(
+-        "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
++        "font-heading text-lg leading-snug font-normal group-data-[size=sm]/card:text-base",
+         className,
+       )}
+       {...props}
+diff --git a/web/vendor/stinger/ui/src/dialog.tsx b/web/vendor/stinger/ui/src/dialog.tsx
+index 39a8eef..b2174cc 100644
+--- a/web/vendor/stinger/ui/src/dialog.tsx
++++ b/web/vendor/stinger/ui/src/dialog.tsx
+@@ -271,7 +271,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
+   return (
+     <DialogPrimitive.Title
+       data-slot="dialog-title"
+-      className={cn("font-heading text-base leading-none font-medium", className)}
++      className={cn("font-heading text-xl leading-none font-normal", className)}
+       {...props}
+     />
+   );
+diff --git a/web/vendor/stinger/ui/src/index.ts b/web/vendor/stinger/ui/src/index.ts
+index 1798c3d..cab1dd7 100644
+--- a/web/vendor/stinger/ui/src/index.ts
++++ b/web/vendor/stinger/ui/src/index.ts
+@@ -37,7 +37,17 @@ export * from "./select";
+ export { StatusBadge } from "./status-badge";
+ export type { StatusVariant } from "./status-badge";
+ export * from "./table";
+-export { Text, metaLabelClass, monoClass, h1Class, statClass, displayClass } from "./typography";
++export {
++  Text,
++  metaLabelClass,
++  monoClass,
++  linkClass,
++  inlineCodeClass,
++  codeBlockClass,
++  h1Class,
++  statClass,
++  displayClass,
++} from "./typography";
+ export { DataField, DataFields } from "./display";
+ export { listRowClass, listRowGridClass } from "./list-row";
+ export { StatTile } from "./stat-tile";
+diff --git a/web/vendor/stinger/ui/src/input.tsx b/web/vendor/stinger/ui/src/input.tsx
+index db3be9e..e2fe6f1 100644
+--- a/web/vendor/stinger/ui/src/input.tsx
++++ b/web/vendor/stinger/ui/src/input.tsx
+@@ -12,7 +12,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
+       data-slot="input"
+       ref={ref}
+       className={cn(
+-        "h-9 w-full min-w-0 rounded-xl border border-input bg-transparent px-3 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
++        "h-9 w-full min-w-0 rounded-lg border border-foreground/10 bg-secondary px-3 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+         className,
+       )}
+       {...props}
+diff --git a/web/vendor/stinger/ui/src/primitives/alert-dialog.tsx b/web/vendor/stinger/ui/src/primitives/alert-dialog.tsx
+index 753a68d..5916d99 100644
+--- a/web/vendor/stinger/ui/src/primitives/alert-dialog.tsx
++++ b/web/vendor/stinger/ui/src/primitives/alert-dialog.tsx
+@@ -154,7 +154,7 @@ function AlertDialogTitle({
+   return (
+     <AlertDialogPrimitive.Title
+       data-slot="alert-dialog-title"
+-      className={cn("font-heading text-base leading-none font-medium", className)}
++      className={cn("font-heading text-xl leading-none font-normal", className)}
+       {...props}
+     />
+   );
+diff --git a/web/vendor/stinger/ui/src/select.tsx b/web/vendor/stinger/ui/src/select.tsx
+index 951c349..f24d729 100644
+--- a/web/vendor/stinger/ui/src/select.tsx
++++ b/web/vendor/stinger/ui/src/select.tsx
+@@ -90,7 +90,7 @@ function SelectTrigger({
+       data-slot="select-trigger"
+       data-size={size}
+       className={cn(
+-        "flex w-full items-center justify-between gap-1.5 rounded-xl border border-input bg-transparent py-2 pr-2.5 pl-3 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++        "flex w-full items-center justify-between gap-1.5 rounded-xl border border-foreground/10 bg-secondary py-2 pr-2.5 pl-3 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+         className,
+       )}
+       {...props}
+diff --git a/web/vendor/stinger/ui/src/tabs.tsx b/web/vendor/stinger/ui/src/tabs.tsx
+index 5338ab9..37f4bb4 100644
+--- a/web/vendor/stinger/ui/src/tabs.tsx
++++ b/web/vendor/stinger/ui/src/tabs.tsx
+@@ -40,7 +40,7 @@ const tabsListVariants = cva(
+   {
+     variants: {
+       variant: {
+-        default: "bg-muted",
++        default: "bg-transparent",
+         line: "gap-1 bg-transparent",
+       },
+     },
+@@ -158,7 +158,7 @@ function TabsList({
+               "pointer-events-none absolute -z-10",
+               line
+                 ? "bg-foreground"
+-                : "rounded-lg bg-background shadow-sm dark:border dark:border-input dark:bg-input/30",
++                : "rounded-lg bg-secondary",
+             )}
+             initial={false}
+             animate={
+@@ -202,7 +202,7 @@ function TabsTrigger({
+     <TabsPrimitive.Tab
+       data-slot="tabs-trigger"
+       className={cn(
+-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-lg border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-lg border border-transparent px-1.5 py-0.5 text-sm font-normal whitespace-nowrap text-muted-foreground group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+         // The selected look is the list's sliding indicator, not the trigger's own background.
+         "data-active:text-foreground dark:data-active:text-foreground",
+         className,
+diff --git a/web/vendor/stinger/ui/src/textarea.tsx b/web/vendor/stinger/ui/src/textarea.tsx
+index c6993df..0507701 100644
+--- a/web/vendor/stinger/ui/src/textarea.tsx
++++ b/web/vendor/stinger/ui/src/textarea.tsx
+@@ -7,7 +7,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+     <textarea
+       data-slot="textarea"
+       className={cn(
+-        "flex field-sizing-content min-h-16 w-full rounded-xl border border-input bg-transparent px-3 py-2.5 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
++        "flex field-sizing-content min-h-16 w-full rounded-xl border border-foreground/10 bg-secondary px-3 py-2.5 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+         className,
+       )}
+       {...props}
+diff --git a/web/vendor/stinger/ui/src/typography.tsx b/web/vendor/stinger/ui/src/typography.tsx
+index ebaf638..9557860 100644
+--- a/web/vendor/stinger/ui/src/typography.tsx
++++ b/web/vendor/stinger/ui/src/typography.tsx
+@@ -14,14 +14,23 @@ export const metaLabelClass =
+ /** Inline monospaced text renders slightly smaller than the prose around it. */
+ export const monoClass = "font-mono text-[0.9em]";
+ 
++/** A link inside running text. */
++export const linkClass =
++  "text-link underline decoration-link/35 underline-offset-3 hover:decoration-current";
++/** `code` inside running text. */
++export const inlineCodeClass =
++  "rounded-lg bg-inline-code px-1 font-mono text-[0.9em] text-inline-code-foreground";
++/** A block of code (`pre`). */
++export const codeBlockClass = "overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs";
++
+ /** In-page heading (a `Section` title, card title, or standalone label). */
+-const titleClass = "font-heading text-base leading-snug font-medium";
++const titleClass = "font-heading text-lg leading-snug font-normal";
+ /** Routed-page title — the one sanctioned `<h1>` treatment (`PageLayout`). */
+-export const h1Class = "text-xl font-semibold text-foreground sm:text-2xl";
++export const h1Class = "font-heading text-3xl font-normal text-foreground sm:text-4xl";
+ /** Standalone numeric value (a metric, not a heading). */
+-export const statClass = "text-xl font-semibold tabular-nums";
++export const statClass = "font-mono text-xl font-normal tabular-nums";
+ /** Marketing/display moments (auth brand panels); never for content. */
+-export const displayClass = "text-3xl font-semibold leading-tight";
++export const displayClass = "font-heading text-4xl font-normal leading-tight";
+ 
+ const textVariants = cva("text-foreground", {
+   variants: {

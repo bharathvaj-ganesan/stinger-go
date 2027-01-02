@@ -27,7 +27,7 @@ const FEATURES = [
   {
     icon: Zap,
     title: "Built for speed",
-    desc: "Hono on Node or Workers, React with HMR out of the box.",
+    desc: "One Go binary with the UI inside, and SQLite beside it.",
   },
   {
     icon: ShieldCheck,

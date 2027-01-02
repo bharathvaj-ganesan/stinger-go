@@ -212,14 +212,7 @@ export function Layout({
     />
   );
   return (
-    <div
-      className={cn(
-        "min-h-dvh bg-background text-foreground",
-        // Desktop: the sidebar's glow frames a rounded panel, which scrolls.
-        showSidebar && "lg:sidebar-surface lg:h-dvh lg:min-h-0 lg:overflow-hidden",
-        className,
-      )}
-    >
+    <div className={cn("min-h-dvh bg-background text-foreground", className)}>
       {/* Single shared command palette dialog — mounted once. */}
       <CommandPaletteDialog groups={commandGroups} builtIns={commandBuiltIns} />
       {nav.map((item) =>
@@ -246,7 +239,6 @@ export function Layout({
       <div
         className={cn(
           "transition-[padding] duration-300 ease-in-out",
-          showSidebar && "lg:h-full lg:py-2 lg:pr-2",
           showSidebar && (collapsed ? "lg:pl-16" : "lg:pl-56"),
         )}
       >
@@ -280,8 +272,7 @@ export function Layout({
             // min-height would overflow the visible area (100dvh tracks it).
             // The 3.5rem offset only exists where the mobile top bar renders.
             "w-full",
-            showSidebar &&
-              "min-h-[calc(100dvh-3.5rem)] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:rounded-xl lg:border lg:border-border lg:bg-background",
+            showSidebar && "min-h-[calc(100dvh-3.5rem)]",
             padded && !fullPage && "px-4 pb-10 pt-6 sm:px-6 lg:px-8",
             mainClassName,
           )}

@@ -1,0 +1,43 @@
+/* Niphra, the typefaces of pi.dev. SIL Open Font License 1.1, see OFL.txt. */
+@font-face {
+  font-family: "Niphra Sans";
+  src: url("./NiphraSans-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Niphra Sans";
+  src: url("./NiphraSans-Italic-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Niphra Serif";
+  src: url("./NiphraSerif.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Niphra Serif";
+  src: url("./NiphraSerif-Italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Niphra Mono";
+  src: url("./NiphraMono-latin.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Niphra Mono";
+  src: url("./NiphraMono-Italic-latin.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: italic;
+  font-display: swap;
+}

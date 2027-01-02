@@ -44,7 +44,7 @@ export function JobsFilters({ filter }: Props) {
         {/* These tabs filter one list (there are no tab panels to control),
             and the overflow menu sits beside the tab list, not inside it:
             a tablist may only hold tabs. */}
-        <div className="bg-muted inline-flex h-9 items-center rounded-xl p-[3px]">
+        <div className="bg-transparent inline-flex h-9 items-center rounded-xl p-[3px]">
           <TabsList className="h-full bg-transparent p-0">
             {primaryOptions.map((option) => (
               <TabsTrigger key={option.value} value={option.value} aria-controls={undefined}>

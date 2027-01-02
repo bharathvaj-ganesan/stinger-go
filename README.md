@@ -104,3 +104,6 @@ The UI in `web/vendor/stinger` is refreshed from a source checkout with
 ## Credits
 
 stinger-go is based on the work of [Ashik Nesin](https://github.com/ashikNesin).
+
+The UI follows the look of [pi.dev](https://pi.dev) and uses its Niphra typefaces
+([SIL Open Font License](web/vendor/stinger/fonts/OFL.txt)).

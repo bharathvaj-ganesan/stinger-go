@@ -14,14 +14,23 @@ export const metaLabelClass =
 /** Inline monospaced text renders slightly smaller than the prose around it. */
 export const monoClass = "font-mono text-[0.9em]";
 
+/** A link inside running text. */
+export const linkClass =
+  "text-link underline decoration-link/35 underline-offset-3 hover:decoration-current";
+/** `code` inside running text. */
+export const inlineCodeClass =
+  "rounded-lg bg-inline-code px-1 font-mono text-[0.9em] text-inline-code-foreground";
+/** A block of code (`pre`). */
+export const codeBlockClass = "overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs";
+
 /** In-page heading (a `Section` title, card title, or standalone label). */
-const titleClass = "font-heading text-base leading-snug font-medium";
+const titleClass = "font-heading text-lg leading-snug font-normal";
 /** Routed-page title — the one sanctioned `<h1>` treatment (`PageLayout`). */
-export const h1Class = "text-xl font-semibold text-foreground sm:text-2xl";
+export const h1Class = "font-heading text-3xl font-normal text-foreground sm:text-4xl";
 /** Standalone numeric value (a metric, not a heading). */
-export const statClass = "text-xl font-semibold tabular-nums";
+export const statClass = "font-mono text-xl font-normal tabular-nums";
 /** Marketing/display moments (auth brand panels); never for content. */
-export const displayClass = "text-3xl font-semibold leading-tight";
+export const displayClass = "font-heading text-4xl font-normal leading-tight";
 
 const textVariants = cva("text-foreground", {
   variants: {

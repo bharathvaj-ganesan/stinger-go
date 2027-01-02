@@ -37,7 +37,17 @@ export * from "./select";
 export { StatusBadge } from "./status-badge";
 export type { StatusVariant } from "./status-badge";
 export * from "./table";
-export { Text, metaLabelClass, monoClass, h1Class, statClass, displayClass } from "./typography";
+export {
+  Text,
+  metaLabelClass,
+  monoClass,
+  linkClass,
+  inlineCodeClass,
+  codeBlockClass,
+  h1Class,
+  statClass,
+  displayClass,
+} from "./typography";
 export { DataField, DataFields } from "./display";
 export { listRowClass, listRowGridClass } from "./list-row";
 export { StatTile } from "./stat-tile";

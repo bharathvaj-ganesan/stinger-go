@@ -43,12 +43,13 @@ find "$dest" \( -name '*.test.ts' -o -name '*.test.tsx' -o -name 'tsconfig.json'
 
 # The source's name is its npm scope: @name/ui -> name.
 name="$(node -p "require('$src/packages/ui/package.json').name.slice(1).split('/')[0]")"
-NAME="$name" find "$dest" -type f ! -name VERSION -exec perl -pi -e \
+NAME="$name" find "$dest" -type f ! -name VERSION ! -name '*.woff2' -exec perl -pi -e \
   'BEGIN { $n = $ENV{NAME} } s/\b\Q$n\E/stinger/g; s/\Q\u$n\E/Stinger/g; s/\Q\U$n\E/STINGER/g' {} +
 
-# stinger-go's own theme, on top of the source's. If this fails, the source
+# stinger-go's own theme, on top of the source's (docs/stinger/adr/0001). Its fonts
+# are in web/vendor/stinger/fonts, which this script leaves alone. If this fails, the source
 # changed the same lines: make the theme edits in web/vendor/stinger by hand, then
-#   git diff <commit of the plain copy> -- web/vendor > web/scripts/theme.patch
+#   git diff <commit of the plain copy> -- web/vendor/stinger/{ui,shell,jobs,core} > web/scripts/theme.patch
 (cd "$here/.." && git apply web/scripts/theme.patch)
 
 rev="$(git -C "$src" rev-parse --short HEAD 2>/dev/null || echo unknown)"

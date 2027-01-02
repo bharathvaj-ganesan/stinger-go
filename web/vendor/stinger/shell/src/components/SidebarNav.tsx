@@ -120,8 +120,6 @@ export function SidebarNav({
           open ? "translate-x-0" : "-translate-x-full",
           // Desktop: always visible, animate width between rail and full.
           "lg:translate-x-0 lg:transition-[width] lg:duration-300 lg:ease-in-out",
-          // The glow behind it comes from Layout.
-          "lg:border-r-0 lg:bg-transparent",
           collapsed ? "lg:w-16" : "lg:w-56",
         )}
       >
